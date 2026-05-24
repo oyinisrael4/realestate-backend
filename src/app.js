@@ -37,8 +37,26 @@ app.use((req, res) => {
 app.use(require('./middleware/errorHandler').errorHandler);
 
 // ─── Start server ────────────────────────────────────
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`🏠 Real Estate API running on port ${PORT}`);
-  console.log(`📦 Environment: ${process.env.NODE_ENV || 'development'}`);
-});
+const pool = require('./config/db');
+
+async function startServer() {
+  try {
+    const fs   = require('fs');
+    const path = require('path');
+    const sql  = fs.readFileSync(
+      path.join(__dirname, '..', 'migrations', '001_schema.sql'), 'utf8'
+    );
+    await pool.query(sql);
+    console.log('✅ Database migrated successfully.');
+  } catch (err) {
+    console.error('Migration error:', err.message);
+  }
+
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => {
+    console.log(`🏠 Real Estate API running on port ${PORT}`);
+    console.log(`📦 Environment: ${process.env.NODE_ENV || 'development'}`);
+  });
+}
+
+startServer();
